@@ -19,6 +19,16 @@
 #
 # Every rule here MUST also appear in TICKET_RULE_IDS and in the runtime canary
 # (secret_scan.mjs --selftest), or it is decoration.
+#
+# Nexus 3a101a1c (2026-12-09, deploy-script secret gate on .plist files):
+# the 4 rules below whose trailing-context class was `[\x60'"\s;]` missed a
+# secret sitting directly against a non-quote delimiter — e.g. a plist's
+# `<string>GOCSPX-...</string>`, where `<` follows the value with no
+# intervening quote/space. secret_scan.mjs's own canary never caught this
+# because it only ever wraps canaries as `deploy_value: "VALUE"` (always
+# quote-terminated). Widened the class to also accept `, ) ] } < >` so a
+# value butting up against XML/JSON/arglist syntax still matches. Live-tested
+# against a fake plist before and after this change.
 
 title = "BadgePirates secret_scan — default + fleet extras"
 
@@ -28,14 +38,14 @@ useDefault = true
 [[rules]]
 id = "anthropic-oauth-token"
 description = "Anthropic / Claude OAuth access or refresh token (sk-ant-oat01- / sk-ant-ort01-). Not in gitleaks defaults as of v8.30.1."
-regex = '''\b(sk-ant-o[ar]t\d{2}-[A-Za-z0-9_\-]{80,120})(?:[\x60'"\s;]|\\[nr]|$)'''
+regex = '''\b(sk-ant-o[ar]t\d{2}-[A-Za-z0-9_\-]{80,120})(?:[\x60'"\s;,)\]}<>]|\\[nr]|$)'''
 entropy = 3
 keywords = ["sk-ant-oat", "sk-ant-ort"]
 
 [[rules]]
 id = "google-oauth-client-secret"
 description = "Google OAuth client secret (GOCSPX-). Distinct from gcp-api-key (AIza...). Not in gitleaks defaults."
-regex = '''\b(GOCSPX-[A-Za-z0-9_\-]{24,40})(?:[\x60'"\s;]|\\[nr]|$)'''
+regex = '''\b(GOCSPX-[A-Za-z0-9_\-]{24,40})(?:[\x60'"\s;,)\]}<>]|\\[nr]|$)'''
 entropy = 3
 keywords = ["gocspx-"]
 
@@ -49,7 +59,7 @@ keywords = ["sbp_"]
 [[rules]]
 id = "supabase-secret-key"
 description = "Supabase project secret API key (sb_secret_), the service_role replacement. Not in gitleaks defaults."
-regex = '''\b(sb_secret_[A-Za-z0-9_\-]{20,80})(?:[\x60'"\s;]|\\[nr]|$)'''
+regex = '''\b(sb_secret_[A-Za-z0-9_\-]{20,80})(?:[\x60'"\s;,)\]}<>]|\\[nr]|$)'''
 entropy = 3
 keywords = ["sb_secret_"]
 
@@ -70,7 +80,7 @@ keywords = ["-us"]
 [[rules]]
 id = "openai-api-key-dash-tail"
 description = "OpenAI project/svcacct/admin key whose final char is '-'. The default openai-api-key rule (v8.30.1) has an inner \\b after the suffix, which cannot match between a trailing '-' and a following quote/space, so ~1/64 of real keys slip through. Found by Carla QA on Nexus 2f9fffa3. Scoped to the dash tail only so normal keys don't double-report."
-regex = '''\b(sk-(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})T3BlbkFJ(?:[A-Za-z0-9_-]{73}|[A-Za-z0-9_-]{57})-)(?:[\x60'"\s;]|\\[nr]|$)'''
+regex = '''\b(sk-(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{74}|[A-Za-z0-9_-]{58})T3BlbkFJ(?:[A-Za-z0-9_-]{73}|[A-Za-z0-9_-]{57})-)(?:[\x60'"\s;,)\]}<>]|\\[nr]|$)'''
 entropy = 3
 keywords = ["t3blbkfj"]
 
