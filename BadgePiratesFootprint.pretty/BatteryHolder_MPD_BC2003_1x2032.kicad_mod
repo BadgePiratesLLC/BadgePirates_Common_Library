@@ -77,9 +77,9 @@
   (pad "1" smd rect (at 11.905 0) (size 2.6 5.56) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp 49e5d5a9-71f4-412d-8ae0-7465062a0588))
   (pad "1" smd rect (at -11.905 0) (size 2.6 5.56) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp 61011172-faf9-4962-b387-fe1e41947404))
   (pad "2" smd rect (at 0 0) (size 8 5.56) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp d96967f3-555b-43f8-97ac-489e670a54e5))
-  (model "${KISYS3DMOD}/Battery.3dshapes/BatteryHolder_MPD_BC2003_1x2032.wrl"
+  (model "${BADGEPIRATES_COMMON_LIB}/BadgePiratesFootprint.pretty/BatteryHolder_MPD_BC2003_1x2032.wrl"
     (offset (xyz 0 0 0))
-    (scale (xyz 1 1 1))
+    (scale (xyz 0.3937 0.3937 0.3937))
     (rotate (xyz 0 0 0))
   )
 )
